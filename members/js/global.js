@@ -701,7 +701,8 @@ function renderRecentApps() {
   let recent = [];
   try {
     const stored = JSON.parse(localStorage.getItem("spydr_members_recent_apps") || "[]");
-    if (Array.isArray(stored)) recent = stored.filter(item => item && typeof item.href === "string" && item.href.startsWith("/") && !item.href.startsWith("//")).slice(0, 6);
+    const cleanAppPaths = new Set(["/games", "/apps", "/browser", "/ai", "/chat", "/terminal", "/calculator", "/notes", "/editor", "/movies", "/yt-player", "/ps5"]);
+    if (Array.isArray(stored)) recent = stored.filter(item => item && typeof item.href === "string" && cleanAppPaths.has(item.href)).slice(0, 6);
   } catch {}
   list.replaceChildren();
   recent.forEach(item => {

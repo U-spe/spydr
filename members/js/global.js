@@ -6,11 +6,11 @@ const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const localKey = key => "spydr_members_" + key;
 const catalogFallback = [
-  { id: "games", name: "Games", description: "Your game library", icon: "ri-gamepad-line", category: "core", href: "/games" },
-  { id: "apps", name: "Apps", description: "Spydr app collection", icon: "ri-apps-2-line", category: "core", href: "/apps" },
-  { id: "browser", name: "Browser", description: "Browse the web", icon: "ri-global-line", category: "core", href: "/browser" },
-  { id: "ai", name: "AI", description: "Study and create", icon: "ri-sparkling-2-line", category: "core", href: "/ai" },
-  { id: "chat", name: "Community chat", description: "Talk with the network", icon: "ri-message-3-line", category: "social", href: "/chat" },
+  { id: "games", name: "Games", description: "Your game library", icon: "ri-gamepad-line", category: "core", href: "/lessons" },
+  { id: "apps", name: "Apps", description: "Spydr app collection", icon: "ri-apps-2-line", category: "core", href: "/resources" },
+  { id: "browser", name: "Browser", description: "Browse the web", icon: "ri-global-line", category: "core", href: "/research" },
+  { id: "ai", name: "AI", description: "Study and create", icon: "ri-sparkling-2-line", category: "core", href: "/study" },
+  { id: "chat", name: "Community chat", description: "Talk with the network", icon: "ri-message-3-line", category: "social", href: "/review" },
   { id: "settings", name: "Settings", description: "Make Spydr yours", icon: "ri-settings-3-line", category: "core", href: "/members/#settings" }
 ];
 
@@ -701,7 +701,7 @@ function renderRecentApps() {
   let recent = [];
   try {
     const stored = JSON.parse(localStorage.getItem("spydr_members_recent_apps") || "[]");
-    const cleanAppPaths = new Set(["/games", "/apps", "/browser", "/ai", "/chat", "/terminal", "/calculator", "/notes", "/editor", "/movies", "/yt-player", "/ps5"]);
+    const cleanAppPaths = new Set(["/lessons", "/resources", "/research", "/study", "/review", "/console", "/math", "/notebook", "/workspace", "/library", "/watch", "/simulation"]);
     if (Array.isArray(stored)) recent = stored.filter(item => item && typeof item.href === "string" && cleanAppPaths.has(item.href)).slice(0, 6);
   } catch {}
   list.replaceChildren();

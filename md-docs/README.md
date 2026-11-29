@@ -2,9 +2,6 @@
   <a href="https://github.com/u-spe/spydr">
     <img src="https://cdn-icons-png.flaticon.com/256/733/733609.png">
   </a>
-  <a href="https://spydr-delta.vercel.app">
-    <img src="https://cdn-icons-png.flaticon.com/256/16116/16116463.png">
-  </a>
 </p>
 
 <p align="center">

@@ -1,13 +1,13 @@
 "use strict";
 
-const {
+import {
   allowGET,
   mediaId,
   mediaType,
   sendError,
   sendJSON,
   tmdb
-} = require("../../lib/tmdb");
+} from "../../lib/tmdb.js";
 
 function trailerScore(video) {
   let score = 0;
@@ -18,7 +18,7 @@ function trailerScore(video) {
   return score;
 }
 
-module.exports = async function trailer(request, response) {
+export default async function trailer(request, response) {
   if (!allowGET(request, response)) return;
 
   try {

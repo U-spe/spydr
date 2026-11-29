@@ -1,15 +1,15 @@
 "use strict";
 
-const {
+import {
   HttpError,
   allowGET,
   positiveInteger,
   sendError,
   sendJSON,
   tmdb
-} = require("../../lib/tmdb");
+} from "../../lib/tmdb.js";
 
-module.exports = async function search(request, response) {
+export default async function search(request, response) {
   if (!allowGET(request, response)) return;
 
   try {

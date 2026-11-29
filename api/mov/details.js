@@ -1,15 +1,15 @@
 "use strict";
 
-const {
+import {
   allowGET,
   mediaId,
   mediaType,
   sendError,
   sendJSON,
   tmdb
-} = require("../../lib/tmdb");
+} from "../../lib/tmdb.js";
 
-module.exports = async function details(request, response) {
+export default async function details(request, response) {
   if (!allowGET(request, response)) return;
 
   try {

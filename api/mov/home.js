@@ -1,12 +1,12 @@
 "use strict";
 
-const { allowGET, sendError, sendJSON, tmdb } = require("../../lib/tmdb");
+import { allowGET, sendError, sendJSON, tmdb } from "../../lib/tmdb.js";
 
 function tag(items, type) {
   return (items || []).map(item => ({ ...item, media_type: item.media_type || type }));
 }
 
-module.exports = async function home(request, response) {
+export default async function home(request, response) {
   if (!allowGET(request, response)) return;
 
   try {

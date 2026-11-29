@@ -21,51 +21,51 @@
   ],
   "rewrites": [
     {
-      "source": "/games",
+      "source": "/lessons",
       "destination": "/members/apps/games.html"
     },
     {
-      "source": "/apps",
+      "source": "/resources",
       "destination": "/members/apps/apps.html"
     },
     {
-      "source": "/browser",
+      "source": "/research",
       "destination": "/members/apps/browser.html"
     },
     {
-      "source": "/ai",
+      "source": "/study",
       "destination": "/members/apps/ai.html"
     },
     {
-      "source": "/chat",
+      "source": "/review",
       "destination": "/members/apps/chat.html"
     },
     {
-      "source": "/terminal",
+      "source": "/console",
       "destination": "/members/apps/tools/crosh.html"
     },
     {
-      "source": "/calculator",
+      "source": "/math",
       "destination": "/members/apps/tools/calc.html"
     },
     {
-      "source": "/notes",
+      "source": "/notebook",
       "destination": "/members/apps/tools/notes.html"
     },
     {
-      "source": "/editor",
+      "source": "/workspace",
       "destination": "/members/apps/tools/edit.html"
     },
     {
-      "source": "/movies",
+      "source": "/library",
       "destination": "/members/apps/tools/movie.html"
     },
     {
-      "source": "/yt-player",
+      "source": "/watch",
       "destination": "/members/apps/tools/yt-player.html"
     },
     {
-      "source": "/ps5",
+      "source": "/simulation",
       "destination": "/members/apps/tools/play-ps5.emu.html"
     }
   ]

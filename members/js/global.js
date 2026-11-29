@@ -6,11 +6,11 @@ const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const localKey = key => "spydr_members_" + key;
 const catalogFallback = [
-  { id: "games", name: "Games", description: "Your game library", icon: "ri-gamepad-line", category: "core", href: "/members/apps/games.html" },
-  { id: "apps", name: "Apps", description: "Spydr app collection", icon: "ri-apps-2-line", category: "core", href: "/members/apps/apps.html" },
-  { id: "browser", name: "Browser", description: "Browse the web", icon: "ri-global-line", category: "core", href: "/members/apps/browser.html" },
-  { id: "ai", name: "AI", description: "Study and create", icon: "ri-sparkling-2-line", category: "core", href: "/members/apps/ai.html" },
-  { id: "chat", name: "Community chat", description: "Talk with the network", icon: "ri-message-3-line", category: "social", href: "/members/apps/chat.html" },
+  { id: "games", name: "Games", description: "Your game library", icon: "ri-gamepad-line", category: "core", href: "/games" },
+  { id: "apps", name: "Apps", description: "Spydr app collection", icon: "ri-apps-2-line", category: "core", href: "/apps" },
+  { id: "browser", name: "Browser", description: "Browse the web", icon: "ri-global-line", category: "core", href: "/browser" },
+  { id: "ai", name: "AI", description: "Study and create", icon: "ri-sparkling-2-line", category: "core", href: "/ai" },
+  { id: "chat", name: "Community chat", description: "Talk with the network", icon: "ri-message-3-line", category: "social", href: "/chat" },
   { id: "settings", name: "Settings", description: "Make Spydr yours", icon: "ri-settings-3-line", category: "core", href: "/members/#settings" }
 ];
 
@@ -701,7 +701,7 @@ function renderRecentApps() {
   let recent = [];
   try {
     const stored = JSON.parse(localStorage.getItem("spydr_members_recent_apps") || "[]");
-    if (Array.isArray(stored)) recent = stored.filter(item => item && typeof item.href === "string" && item.href.startsWith("/members/apps/") && !item.href.startsWith("//")).slice(0, 6);
+    if (Array.isArray(stored)) recent = stored.filter(item => item && typeof item.href === "string" && item.href.startsWith("/") && !item.href.startsWith("//")).slice(0, 6);
   } catch {}
   list.replaceChildren();
   recent.forEach(item => {
@@ -750,7 +750,7 @@ async function enterAccount(user) {
     trackActivity("signed_in", "");
   }
   const returnTo = new URLSearchParams(location.search).get("returnTo") || "";
-  if (returnTo.startsWith("/members/apps/") && !returnTo.startsWith("//")) {
+  if (returnTo.startsWith("/") && !returnTo.startsWith("//")) {
     location.replace(returnTo);
   }
 }

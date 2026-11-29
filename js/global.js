@@ -50,11 +50,19 @@ document.addEventListener('DOMContentLoaded', async () => {
             theme?.applyAccent(settings?.get('accent') || 'purple');
             theme?.applyTheme(settings?.get('theme') || 'spydr').catch(error => console.warn('spydr // account theme update failed:', error));
         };
+        const memberAppRoute = document.body?.dataset?.memberApp;
         supabase.auth.getSession().then(({data,error}) => {
-            if (!error) applyAccountPreferences(data.session?.user);
+            if (error) throw error;
+            if (memberAppRoute && !data.session?.user) {
+                const returnTo = window.location.pathname + window.location.search + window.location.hash;
+                window.location.replace('/members/?returnTo=' + encodeURIComponent(returnTo));
+                return;
+            }
+            applyAccountPreferences(data.session?.user);
         }).catch(error => console.warn('spydr // account preferences unavailable:', error));
         supabase.auth.onAuthStateChange((event,session) => {
             if (session?.user) window.setTimeout(() => applyAccountPreferences(session.user), 0);
+            else if (memberAppRoute) window.location.replace('/members/');
         });
         window.addEventListener('storage', event => {
             if (event.key !== 'spydr_config_matrix') return;

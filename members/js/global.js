@@ -710,6 +710,10 @@ async function enterAccount(user) {
     writeLocal("signed_in_" + user.id, true);
     trackActivity("signed_in", "");
   }
+  const returnTo = new URLSearchParams(location.search).get("returnTo") || "";
+  if (returnTo.startsWith("/members/apps/") && !returnTo.startsWith("//")) {
+    location.replace(returnTo);
+  }
 }
 async function leaveAccount() {
   if (GUEST_MODE) return showToast("You are browsing as a guest.", "success");

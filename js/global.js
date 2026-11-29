@@ -3,6 +3,7 @@ import ThemeManager from './theme.js';
 import CloakManager from './cloak.js';
 import HotkeyManager from './hotkeys.js';
 import UIManager from './ui.js';
+import { supabase } from './supabase-client.js';
 import { startLiveViewers } from './live-viewers.js';
 
 class SpydrCoreRegistry {
@@ -34,6 +35,36 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.SpydrKernel = new SpydrCoreRegistry();
     try {
         await window.SpydrKernel.boot();
+        const applyAccountPreferences = user => {
+            const preferences = user?.user_metadata?.preferences;
+            if (!preferences) return;
+            const settings = window.SpydrKernel?.get?.('settings');
+            const theme = window.SpydrKernel?.get?.('theme');
+            const allowedThemes = new Set(['spydr','christmas','halloween','fourth-of-july','valentines','easter','sunny-day','neegy','flowstate','ducky','coffee-shop','custom']);
+            const allowedBackgrounds = new Set(['none','stars','fog','gradient','theme']);
+            if (allowedThemes.has(preferences.theme)) settings?.set('theme', preferences.theme, {notify:false});
+            if (allowedBackgrounds.has(preferences.bgStyle)) settings?.set('bgStyle', preferences.bgStyle, {notify:false});
+            if (typeof preferences.starsEnabled === 'boolean') settings?.set('starsEnabled', preferences.starsEnabled, {notify:false});
+            if (/^#[0-9a-f]{6}$/i.test(String(preferences.accent || ''))) settings?.set('accent', preferences.accent, {notify:false});
+            settings?.save?.();
+            theme?.applyAccent(settings?.get('accent') || 'purple');
+            theme?.applyTheme(settings?.get('theme') || 'spydr').catch(error => console.warn('spydr // account theme update failed:', error));
+        };
+        supabase.auth.getSession().then(({data,error}) => {
+            if (!error) applyAccountPreferences(data.session?.user);
+        }).catch(error => console.warn('spydr // account preferences unavailable:', error));
+        supabase.auth.onAuthStateChange((event,session) => {
+            if (session?.user) window.setTimeout(() => applyAccountPreferences(session.user), 0);
+        });
+        window.addEventListener('storage', event => {
+            if (event.key !== 'spydr_config_matrix') return;
+            const settings = window.SpydrKernel?.get?.('settings');
+            const theme = window.SpydrKernel?.get?.('theme');
+            settings?.init?.();
+            theme?.applyAccent(settings?.get?.('accent') || 'purple');
+            theme?.applyTheme(settings?.get?.('theme') || 'spydr').catch(error => console.warn('spydr // shared settings update failed:', error));
+        });
+        window.dispatchEvent(new CustomEvent('spydr:kernel-ready'));
         warning?.remove();
     } catch (error) {
         console.error('spydr engine // failed to boot:', error);

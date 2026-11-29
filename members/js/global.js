@@ -6,12 +6,12 @@ const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const localKey = key => "spydr_members_" + key;
 const catalogFallback = [
-  { id: "games", name: "Games", description: "Your game library", icon: "ri-gamepad-line", category: "core", href: "/lessons.html" },
-  { id: "apps", name: "Apps", description: "Spydr app collection", icon: "ri-apps-2-line", category: "core", href: "/flashcards.html" },
-  { id: "browser", name: "Browser", description: "Browse the web", icon: "ri-global-line", category: "core", href: "/search.html" },
-  { id: "ai", name: "AI", description: "Study and create", icon: "ri-sparkling-2-line", category: "core", href: "/study.html" },
-  { id: "chat", name: "Community chat", description: "Talk with the network", icon: "ri-message-3-line", category: "social", href: "/review.html" },
-  { id: "settings", name: "Settings", description: "Make Spydr yours", icon: "ri-settings-3-line", category: "core", href: "/settings.html" }
+  { id: "games", name: "Games", description: "Your game library", icon: "ri-gamepad-line", category: "core", href: "/members/apps/games.html" },
+  { id: "apps", name: "Apps", description: "Spydr app collection", icon: "ri-apps-2-line", category: "core", href: "/members/apps/apps.html" },
+  { id: "browser", name: "Browser", description: "Browse the web", icon: "ri-global-line", category: "core", href: "/members/apps/browser.html" },
+  { id: "ai", name: "AI", description: "Study and create", icon: "ri-sparkling-2-line", category: "core", href: "/members/apps/ai.html" },
+  { id: "chat", name: "Community chat", description: "Talk with the network", icon: "ri-message-3-line", category: "social", href: "/members/apps/chat.html" },
+  { id: "settings", name: "Settings", description: "Make Spydr yours", icon: "ri-settings-3-line", category: "core", href: "/members/#settings" }
 ];
 
 let currentUser = null;
@@ -105,15 +105,60 @@ function applyAccent(value) {
   document.documentElement.style.setProperty("--member-accent-soft", accent + "20");
   $$(".member-pill,.member-tag").forEach(element => element.style.setProperty("--member-accent", accent));
 }
+const SITE_THEMES = new Set(["spydr","christmas","halloween","fourth-of-july","valentines","easter","sunny-day","neegy","flowstate","ducky","coffee-shop","custom"]);
+const SITE_BACKGROUNDS = new Set(["none","stars","fog","gradient","theme"]);
+function readSiteSettings() {
+  const defaults = { autoSave:true, theme:"spydr", bgStyle:"stars", videoBackground:"none", starsEnabled:true, accent:"purple", customTheme:{color1:"#7c3aed",color2:"#3f5efb",color3:"#ff4fd8",useColor3:false} };
+  try {
+    const saved = JSON.parse(localStorage.getItem("spydr_config_matrix") || "null");
+    return saved && typeof saved === "object" ? {...defaults,...saved,customTheme:{...defaults.customTheme,...(saved.customTheme||{})}} : defaults;
+  } catch { return defaults; }
+}
+function applySiteSettings(values = {}, persist = false) {
+  const previous = readSiteSettings();
+  const next = {
+    ...previous,
+    theme: SITE_THEMES.has(values.theme) ? values.theme : previous.theme,
+    bgStyle: SITE_BACKGROUNDS.has(values.bgStyle) ? values.bgStyle : previous.bgStyle,
+    starsEnabled: typeof values.starsEnabled === "boolean" ? values.starsEnabled : previous.starsEnabled,
+    accent: /^#[0-9a-f]{6}$/i.test(String(values.accent||"")) ? values.accent : previous.accent
+  };
+  if (persist) {
+    try { localStorage.setItem("spydr_config_matrix", JSON.stringify(next)); }
+    catch (error) { console.warn("members // could not save site settings:", error); }
+  }
+  const settings = window.SpydrKernel?.get?.("settings");
+  if (settings) {
+    for (const key of ["theme","bgStyle","starsEnabled","accent","customTheme","videoBackground"]) settings.set(key,next[key],{notify:false});
+    settings.save?.();
+  }
+  const theme = window.SpydrKernel?.get?.("theme");
+  if (theme?.ready) {
+    theme.applyAccent(next.accent || "purple");
+    theme.applyTheme(next.theme || "spydr").catch(error => console.warn("members // theme update failed:",error));
+  } else if (!window.__spydrMemberThemeWait) {
+    window.__spydrMemberThemeWait = true;
+    window.addEventListener("spydr:kernel-ready", () => {
+      window.__spydrMemberThemeWait = false;
+      applySiteSettings(readSiteSettings(), false);
+    }, {once:true});
+  }
+  return next;
+}
 function applyPreferences() {
-  const preferences = profile?.preferences || readLocal("preferences", {});
+  const preferences = {...readLocal("preferences",{}),...(profile?.preferences||{})};
   document.body.classList.toggle("member-compact", Boolean(preferences.compact));
   document.body.classList.toggle("member-reduce-motion", Boolean(preferences.reduceMotion));
   const color = safeAccent(preferences.accent || profile?.accent);
   applyAccent(color);
+  applySiteSettings(preferences,false);
   if ($("#settings-accent")) $("#settings-accent").value = color;
   if ($("#compact-toggle")) $("#compact-toggle").checked = Boolean(preferences.compact);
   if ($("#motion-toggle")) $("#motion-toggle").checked = Boolean(preferences.reduceMotion);
+  const site = readSiteSettings();
+  if ($("#settings-theme")) $("#settings-theme").value = SITE_THEMES.has(preferences.theme) ? preferences.theme : site.theme;
+  if ($("#settings-bg-style")) $("#settings-bg-style").value = SITE_BACKGROUNDS.has(preferences.bgStyle) ? preferences.bgStyle : site.bgStyle;
+  if ($("#settings-stars")) $("#settings-stars").checked = typeof preferences.starsEnabled === "boolean" ? preferences.starsEnabled : site.starsEnabled !== false;
 }
 
 async function loadCatalog() {
@@ -151,7 +196,7 @@ async function loadProfile() {
     const { data, error } = await supabase.from("member_profiles").select("user_id,display_name,avatar_url,bio,status,accent,updated_at").eq("user_id", currentUser.id).maybeSingle();
     if (error) throw error;
     profile = { ...fallback, ...(data || {}) };
-    profile.preferences = metadata.preferences || readLocal("preferences", {});
+    profile.preferences = {...readLocal("preferences",{}),...(metadata.preferences||{})};
   } catch (error) {
     profileFallback = true;
     profile = fallback;
@@ -600,27 +645,31 @@ async function saveProfile(event) {
 }
 async function savePreferences() {
   const preferences = {
-    compact: $("#compact-toggle").checked,
-    reduceMotion: $("#motion-toggle").checked,
-    accent: safeAccent($("#settings-accent").value)
+    compact:$("#compact-toggle").checked,
+    reduceMotion:$("#motion-toggle").checked,
+    accent:safeAccent($("#settings-accent").value),
+    theme:SITE_THEMES.has($("#settings-theme").value) ? $("#settings-theme").value : "spydr",
+    bgStyle:SITE_BACKGROUNDS.has($("#settings-bg-style").value) ? $("#settings-bg-style").value : "stars",
+    starsEnabled:$("#settings-stars").checked
   };
+  profile = {...profile,preferences,accent:preferences.accent};
+  writeLocal("preferences",preferences);
+  applySiteSettings(preferences,true);
+  applyPreferences();
+  $("#profile-accent").value=preferences.accent;
   if (GUEST_MODE) {
-    profile = { ...profile, preferences, accent: preferences.accent };
-    writeLocal("guest_profile", profile);
-    writeLocal("preferences", preferences);
-    applyPreferences();
-    $("#profile-accent").value = preferences.accent;
-    showToast("Preferences saved in this browser.", "success");
+    writeLocal("guest_profile",profile);
+    showToast("Settings saved on this device.","success");
     return;
   }
-  const { data, error } = await supabase.auth.updateUser({ data: { preferences, accent: preferences.accent } });
-  if (error) return showToast(error.message, "error");
-  currentUser = data.user || currentUser;
-  profile = { ...profile, preferences, accent: preferences.accent };
-  writeLocal("preferences", preferences);
-  applyPreferences();
-  $("#profile-accent").value = preferences.accent;
-  showToast("Preferences saved.", "success");
+  const {data,error}=await supabase.auth.updateUser({data:{preferences,accent:preferences.accent}});
+  if(error) {
+    showToast("Saved on this device. Account sync failed: "+error.message,"error");
+    return;
+  }
+  currentUser=data.user||currentUser;
+  profile={...profile,preferences,accent:preferences.accent};
+  showToast("Settings saved across Spydr.","success");
 }
 async function resetPassword() {
   if (GUEST_MODE) return showToast("Password reset is unavailable in guest mode.", "error");

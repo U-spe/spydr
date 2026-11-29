@@ -4,10 +4,69 @@
     {
       "source": "/api/(.*)",
       "headers": [
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Access-Control-Allow-Methods", "value": "GET, POST, OPTIONS" },
-        { "key": "Access-Control-Allow-Headers", "value": "Content-Type" }
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Access-Control-Allow-Methods",
+          "value": "GET, POST, OPTIONS"
+        },
+        {
+          "key": "Access-Control-Allow-Headers",
+          "value": "Content-Type"
+        }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/games",
+      "destination": "/members/apps/games.html"
+    },
+    {
+      "source": "/apps",
+      "destination": "/members/apps/apps.html"
+    },
+    {
+      "source": "/browser",
+      "destination": "/members/apps/browser.html"
+    },
+    {
+      "source": "/ai",
+      "destination": "/members/apps/ai.html"
+    },
+    {
+      "source": "/chat",
+      "destination": "/members/apps/chat.html"
+    },
+    {
+      "source": "/terminal",
+      "destination": "/members/apps/tools/crosh.html"
+    },
+    {
+      "source": "/calculator",
+      "destination": "/members/apps/tools/calc.html"
+    },
+    {
+      "source": "/notes",
+      "destination": "/members/apps/tools/notes.html"
+    },
+    {
+      "source": "/editor",
+      "destination": "/members/apps/tools/edit.html"
+    },
+    {
+      "source": "/movies",
+      "destination": "/members/apps/tools/movie.html"
+    },
+    {
+      "source": "/yt-player",
+      "destination": "/members/apps/tools/yt-player.html"
+    },
+    {
+      "source": "/ps5",
+      "destination": "/members/apps/tools/play-ps5.emu.html"
     }
   ]
 }

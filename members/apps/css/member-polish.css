@@ -1,0 +1,45 @@
+:root{color-scheme:dark;--mp-line:rgba(255,255,255,.09);--mp-muted:#99999f;--mp-text:#f4f4f5}
+body.member-app-page{background:#09090a;color:var(--mp-text);font-family:"Space Grotesk",sans-serif}
+.member-app-page :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#111113;color:#f4f4f5;border:1px solid #303035;border-radius:9px;outline:none}
+.member-app-page :is(input,select,textarea):focus{border-color:#77777f;box-shadow:0 0 0 3px #ffffff12}
+.member-app-page :is(button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible){outline:2px solid #aaaab2;outline-offset:2px}
+.member-app-page :is(.card,.panel,.modal,.tool-card,.app-card,.setting-card,.section-card){border:1px solid var(--mp-line);border-radius:13px}
+.member-app-page :is(.page-title,h1,h2,h3){letter-spacing:-.035em}
+.member-app-page :is(.muted,.description,.subtitle,.helper-text){color:var(--mp-muted)}
+.member-app-page .member-app-bar{background:#0c0c0df7;border-color:#29292e;box-shadow:0 5px 24px #0005}
+.member-app-page .member-app-home,.member-app-page .member-app-regular{border-color:#333338;background:#171719;border-radius:8px}
+.member-app-page .member-app-home:hover,.member-app-page .member-app-regular:hover{background:#252529;border-color:#55555c}
+.member-app-page :is(.app-card,.tool-card,.member-tool-tile):hover{border-color:#55555d;transform:translateY(-2px)}
+.member-app-page :is(.modal-overlay,.overlay){backdrop-filter:blur(12px);background:#000b}
+.member-app-page :is(.modal,.modal-content,.dialog){background:#111113;border:1px solid #34343a;box-shadow:0 24px 80px #0008}
+.member-app-page ::selection{background:#ffffff38;color:#fff}
+.member-app-page .chat-app{height:calc(100dvh - 52px);min-height:420px}
+.member-app-page .chat-sidebar{width:276px;background:#0e0e10;border-color:#28282d}
+.member-app-page .chat-main{background:#0a0a0bc2}
+.member-app-page .chat-header{height:70px;padding:0 26px;background:#0e0e10e8;border-color:#29292e;gap:14px;flex-wrap:wrap}
+.member-app-page .chat-messages{padding:26px clamp(18px,5vw,70px);gap:18px}
+.member-app-page .msg{padding:10px 12px;border-radius:10px}
+.member-app-page .msg:hover{background:#ffffff06}
+.member-app-page .msg-pfp{width:34px;height:34px;box-shadow:none;background:#28282d;display:grid;place-items:center;color:#ddd;font-size:12px}
+.member-app-page .msg-text{color:#d4d4d8;white-space:pre-wrap;overflow-wrap:anywhere}
+.member-app-page .msg-user{font-size:13px}.member-app-page .msg-time{font:10px "JetBrains Mono",monospace;color:#77777f}
+.member-app-page .chat-input-area{padding:14px clamp(16px,5vw,70px) 22px;background:#0c0c0df5;border-top:1px solid #29292e}
+.member-app-page #chat-form{border-radius:12px;background:#151517;border-color:#35353b;padding:6px}
+.member-app-page #message-input{font-family:"Space Grotesk",sans-serif;font-size:14px}
+.member-app-page #send-btn,.member-app-page #attach-image-btn{min-width:40px;min-height:40px;border-radius:9px}
+.member-app-page #send-btn{background:#e8e8eb;color:#111}.member-app-page #send-btn:hover{background:#fff}
+.member-app-page .channel-list{padding:18px 12px}.member-app-page .channel-category{font:600 10px "JetBrains Mono",monospace;letter-spacing:.12em;color:#77777f}
+.member-app-page .channel{border-radius:8px;padding:10px 11px;font-size:13px}
+.member-app-page .channel.active{background:#252529;border:0;box-shadow:none;color:#fff}.member-app-page .channel:hover{background:#1d1d20;color:#fff}
+.member-app-page .category-header{margin-top:22px!important}
+.member-app-page #create-dm-btn{width:27px;height:27px;border:1px solid #34343a;border-radius:7px;background:#171719;color:#c8c8cd}
+.member-app-page .private-room-list{display:grid;gap:3px;margin-top:8px}
+.member-app-page .private-room-list .channel{width:100%;border:0;background:transparent;text-align:left}
+.member-app-page .chat-title{font:600 15px "Space Grotesk",sans-serif}
+.member-app-page .chat-rename{margin-left:auto;border:1px solid #35353a;background:#171719;color:#bdbdc3;padding:7px 10px;font-size:11px}
+.member-app-page .chat-access-block{position:fixed;inset:52px 0 0;z-index:99999;display:grid;place-items:center;background:#09090a;padding:24px}
+.member-app-page .chat-access-card{width:min(420px,100%);padding:30px;border:1px solid #333338;border-radius:16px;background:#121214;text-align:center}
+.member-app-page .chat-access-card h1{font-size:23px;margin:0 0 10px}.member-app-page .chat-access-card p{color:#99999f;line-height:1.6;margin:0 0 20px}
+.member-app-page .chat-access-card a{display:inline-flex;padding:10px 15px;border-radius:9px;background:#eee;color:#111;text-decoration:none;font-weight:600}
+@media(max-width:720px){.member-app-page .chat-sidebar{width:190px}.member-app-page .chat-header{padding:0 14px;height:auto;min-height:64px}.member-app-page .chat-desc{display:none}.member-app-page .chat-messages{padding:16px 10px}.member-app-page .chat-input-area{padding:10px}}
+@media(max-width:520px){.member-app-page .chat-sidebar{width:142px}.member-app-page .sidebar-header{padding:0 10px}.member-app-page .sidebar-header h2{font-size:14px}.member-app-page .channel{font-size:11px;padding:9px 7px;gap:5px}.member-app-page .msg{gap:9px;padding:8px 5px}.member-app-page .msg-pfp{width:28px;height:28px}.member-app-page .msg-text{font-size:13px}}

@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="/css/menu.css">
   <link rel="stylesheet" href="/css/monochrome.css">
   <link rel="stylesheet" href="/members/css/dashboard.css">
+  <link rel="stylesheet" href="/members/css/member-refresh.css">
 </head>
 <body data-bg-style="stars">
   <div id="loader"></div>
@@ -143,6 +144,8 @@
                   <div class="empty-state compact-empty" id="pinned-empty" hidden><i class="ri-bookmark-line"></i><span>pin a few apps and they’ll show up here.</span><button class="inline-link" type="button" data-page="apps">browse apps</button></div>
                 </section>
 
+                <section class="content-card recent-apps-card"><div class="card-heading"><div><span class="card-eyebrow">RECENTLY OPENED</span><h2>pick up where you left off</h2></div><span class="subtle-count">YOUR LATEST APPS</span></div><div id="member-recent-list" class="recent-app-list"></div><div class="empty-state compact-empty" id="member-recent-empty"><i class="ri-history-line"></i><span>your recently opened apps will appear here.</span></div></section>
+
                 <section class="content-card activity-card">
                   <div class="card-heading"><div><span class="card-eyebrow">RECENT ACTIVITY</span><h2>recent activity</h2></div><span class="subtle-count" id="activity-count">0 events</span></div>
                   <div class="activity-list" id="activity-list"></div>
@@ -223,6 +226,7 @@
                 <div class="setting-row"><div><strong>background</strong><small>Choose the page background.</small></div>
                   <select id="settings-bg-style" class="member-setting-select"><option value="none">None</option><option value="stars">Stars</option><option value="fog">Fog</option><option value="gradient">Gradient</option><option value="theme">Theme</option></select>
                 </div>
+                <div class="setting-row"><div><strong>video background</strong><small>Use a looping visual across Spydr pages.</small></div><select id="settings-video-background" class="member-setting-select"><option value="none">Off</option><option value="v1-b">Atmosphere 01</option><option value="v2-b">Atmosphere 02</option><option value="v3-b">Atmosphere 03</option><option value="v4-b">Atmosphere 04</option><option value="v5-b">Atmosphere 05</option><option value="v6-b">Atmosphere 06</option></select></div>
                 <div class="setting-row"><div><strong>stars</strong><small>Show stars when the background uses them.</small></div><label class="toggle"><input id="settings-stars" type="checkbox"><span></span></label></div>
               </section>
               <section class="content-card settings-card">
@@ -260,5 +264,6 @@
   <script src="/js/load.js"></script>
 <script type="module" src="/js/global.js"></script>
   <script type="module" src="/members/js/global.js"></script>
+  <script defer src="/members/js/member-command.js"></script>
 </body>
 </html>

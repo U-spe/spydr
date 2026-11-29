@@ -107,6 +107,7 @@ function applyAccent(value) {
 }
 const SITE_THEMES = new Set(["spydr","christmas","halloween","fourth-of-july","valentines","easter","sunny-day","neegy","flowstate","ducky","coffee-shop","custom"]);
 const SITE_BACKGROUNDS = new Set(["none","stars","fog","gradient","theme"]);
+const VIDEO_BACKGROUNDS = new Set(["none","v1-b","v2-b","v3-b","v4-b","v5-b","v6-b"]);
 function readSiteSettings() {
   const defaults = { autoSave:true, theme:"spydr", bgStyle:"stars", videoBackground:"none", starsEnabled:true, accent:"purple", customTheme:{color1:"#7c3aed",color2:"#3f5efb",color3:"#ff4fd8",useColor3:false} };
   try {
@@ -120,6 +121,7 @@ function applySiteSettings(values = {}, persist = false) {
     ...previous,
     theme: SITE_THEMES.has(values.theme) ? values.theme : previous.theme,
     bgStyle: SITE_BACKGROUNDS.has(values.bgStyle) ? values.bgStyle : previous.bgStyle,
+    videoBackground: VIDEO_BACKGROUNDS.has(values.videoBackground) ? values.videoBackground : previous.videoBackground,
     starsEnabled: typeof values.starsEnabled === "boolean" ? values.starsEnabled : previous.starsEnabled,
     accent: /^#[0-9a-f]{6}$/i.test(String(values.accent||"")) ? values.accent : previous.accent
   };
@@ -136,6 +138,7 @@ function applySiteSettings(values = {}, persist = false) {
   if (theme?.ready) {
     theme.applyAccent(next.accent || "purple");
     theme.applyTheme(next.theme || "spydr").catch(error => console.warn("members // theme update failed:",error));
+    theme.applyVideoBackground(next.videoBackground || "none");
   } else if (!window.__spydrMemberThemeWait) {
     window.__spydrMemberThemeWait = true;
     window.addEventListener("spydr:kernel-ready", () => {
@@ -158,6 +161,7 @@ function applyPreferences() {
   const site = readSiteSettings();
   if ($("#settings-theme")) $("#settings-theme").value = SITE_THEMES.has(preferences.theme) ? preferences.theme : site.theme;
   if ($("#settings-bg-style")) $("#settings-bg-style").value = SITE_BACKGROUNDS.has(preferences.bgStyle) ? preferences.bgStyle : site.bgStyle;
+  if ($("#settings-video-background")) $("#settings-video-background").value = VIDEO_BACKGROUNDS.has(preferences.videoBackground) ? preferences.videoBackground : site.videoBackground;
   if ($("#settings-stars")) $("#settings-stars").checked = typeof preferences.starsEnabled === "boolean" ? preferences.starsEnabled : site.starsEnabled !== false;
 }
 
@@ -650,6 +654,7 @@ async function savePreferences() {
     accent:safeAccent($("#settings-accent").value),
     theme:SITE_THEMES.has($("#settings-theme").value) ? $("#settings-theme").value : "spydr",
     bgStyle:SITE_BACKGROUNDS.has($("#settings-bg-style").value) ? $("#settings-bg-style").value : "stars",
+    videoBackground:VIDEO_BACKGROUNDS.has($("#settings-video-background")?.value) ? $("#settings-video-background").value : "none",
     starsEnabled:$("#settings-stars").checked
   };
   profile = {...profile,preferences,accent:preferences.accent};
@@ -688,8 +693,42 @@ function closeTour() {
   localStorage.setItem(localKey("tour_" + currentUser.id), "1");
   $("#member-overlay").hidden = true;
 }
+
+function renderRecentApps() {
+  const list = $("#member-recent-list");
+  const empty = $("#member-recent-empty");
+  if (!list) return;
+  let recent = [];
+  try {
+    const stored = JSON.parse(localStorage.getItem("spydr_members_recent_apps") || "[]");
+    if (Array.isArray(stored)) recent = stored.filter(item => item && typeof item.href === "string" && item.href.startsWith("/members/apps/") && !item.href.startsWith("//")).slice(0, 6);
+  } catch {}
+  list.replaceChildren();
+  recent.forEach(item => {
+    const link = document.createElement("a");
+    link.className = "recent-app-link";
+    link.href = item.href;
+    const icon = document.createElement("span");
+    icon.className = "recent-app-icon";
+    icon.innerHTML = '<i class="' + String(item.icon || "ri-apps-2-line").replace(/[^a-z0-9 -]/gi, "") + '" aria-hidden="true"></i>';
+    const copy = document.createElement("span");
+    copy.className = "recent-app-copy";
+    const name = document.createElement("strong");
+    name.textContent = String(item.title || "App");
+    const meta = document.createElement("small");
+    meta.textContent = item.openedAt ? relativeTime(item.openedAt) : "recently opened";
+    copy.append(name, meta);
+    const arrow = document.createElement("i");
+    arrow.className = "ri-arrow-up-right-line recent-app-arrow";
+    link.append(icon, copy, arrow);
+    list.append(link);
+  });
+  if (empty) empty.hidden = recent.length > 0;
+}
+
 async function loadDashboard() {
   await loadCatalog();
+  renderRecentApps();
   await loadProfile();
   await Promise.all([loadBookmarks(), loadActivity(), loadFriends()]);
   setGreeting();

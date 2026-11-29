@@ -31,6 +31,23 @@ class SpydrCoreRegistry {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+    if (document.body?.dataset?.memberApp) {
+        let layer = document.getElementById('bg-effects-container');
+        if (!layer) {
+            layer = document.createElement('div');
+            layer.id = 'bg-effects-container';
+            document.body.prepend(layer);
+        }
+        Object.assign(layer.style, {position:'fixed',inset:'0',zIndex:'-1',pointerEvents:'none',overflow:'hidden'});
+        for (const [id,tag] of [['stars-canvas','canvas'],['fog-overlay','div'],['theme-fx-container','div']]) {
+            if (!document.getElementById(id)) {
+                const node = document.createElement(tag);
+                node.id = id;
+                Object.assign(node.style, {position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none'});
+                layer.appendChild(node);
+            }
+        }
+    }
     const warning = document.getElementById('js-warning');
     window.SpydrKernel = new SpydrCoreRegistry();
     try {
@@ -42,13 +59,17 @@ document.addEventListener('DOMContentLoaded', async () => {
             const theme = window.SpydrKernel?.get?.('theme');
             const allowedThemes = new Set(['spydr','christmas','halloween','fourth-of-july','valentines','easter','sunny-day','neegy','flowstate','ducky','coffee-shop','custom']);
             const allowedBackgrounds = new Set(['none','stars','fog','gradient','theme']);
+            const allowedVideos = new Set(['none','v1-b','v2-b','v3-b','v4-b','v5-b','v6-b']);
             if (allowedThemes.has(preferences.theme)) settings?.set('theme', preferences.theme, {notify:false});
             if (allowedBackgrounds.has(preferences.bgStyle)) settings?.set('bgStyle', preferences.bgStyle, {notify:false});
+            if (allowedVideos.has(preferences.videoBackground)) settings?.set('videoBackground', preferences.videoBackground, {notify:false});
             if (typeof preferences.starsEnabled === 'boolean') settings?.set('starsEnabled', preferences.starsEnabled, {notify:false});
             if (/^#[0-9a-f]{6}$/i.test(String(preferences.accent || ''))) settings?.set('accent', preferences.accent, {notify:false});
+            if (preferences.customTheme && typeof preferences.customTheme === 'object') settings?.set('customTheme', preferences.customTheme, {notify:false});
             settings?.save?.();
             theme?.applyAccent(settings?.get('accent') || 'purple');
             theme?.applyTheme(settings?.get('theme') || 'spydr').catch(error => console.warn('spydr // account theme update failed:', error));
+            theme?.applyVideoBackground(settings?.get('videoBackground') || 'none');
         };
         const memberAppRoute = document.body?.dataset?.memberApp;
         supabase.auth.getSession().then(({data,error}) => {

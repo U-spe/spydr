@@ -1,12 +1,12 @@
 document.addEventListener("DOMContentLoaded",()=>{
  const apps=[
-  {id:"crosh",name:"Terminal",description:"Command line tools",icon:"ri-terminal-box-line",category:"system",url:"/members/apps/tools/crosh.html"},
-  {id:"calc",name:"Calculator",description:"Quick calculations",icon:"ri-calculator-line",category:"tools",url:"/members/apps/tools/calc.html"},
-  {id:"notes",name:"Notepad",description:"Notes and writing",icon:"ri-file-list-3-line",category:"tools",url:"/members/apps/tools/notes.html"},
-  {id:"editor",name:"HTML Editor",description:"Edit and preview code",icon:"ri-code-s-slash-line",category:"tools",url:"/members/apps/tools/edit.html"},
-  {id:"movies",name:"Movies",description:"Media library",icon:"ri-film-line",category:"media",url:"/members/apps/tools/movie.html"},
-  {id:"yt",name:"YT Player",description:"Video player",icon:"ri-youtube-line",category:"media",url:"/members/apps/tools/yt-player.html"},
-  {id:"ps5",name:"PS5 Emu",description:"Console interface",icon:"ri-gamepad-line",category:"system",url:"/members/apps/tools/play-ps5.emu.html"}
+  {id:"crosh",name:"Terminal",description:"Command line tools",icon:"ri-terminal-box-line",category:"system",url:"/terminal"},
+  {id:"calc",name:"Calculator",description:"Quick calculations",icon:"ri-calculator-line",category:"tools",url:"/calculator"},
+  {id:"notes",name:"Notepad",description:"Notes and writing",icon:"ri-file-list-3-line",category:"tools",url:"/notes"},
+  {id:"editor",name:"HTML Editor",description:"Edit and preview code",icon:"ri-code-s-slash-line",category:"tools",url:"/editor"},
+  {id:"movies",name:"Movies",description:"Media library",icon:"ri-film-line",category:"media",url:"/movies"},
+  {id:"yt",name:"YT Player",description:"Video player",icon:"ri-youtube-line",category:"media",url:"/yt-player"},
+  {id:"ps5",name:"PS5 Emu",description:"Console interface",icon:"ri-gamepad-line",category:"system",url:"/ps5"}
  ];
  const grid=document.getElementById("apps-grid"),search=document.getElementById("app-search"),empty=document.getElementById("no-results");
  const filters=[...document.querySelectorAll("#app-filters [data-filter]")];let active="all";

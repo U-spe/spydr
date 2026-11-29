@@ -14,7 +14,7 @@ A movie and series streaming website.
 - [Next.js](https://nextjs.org/) – framework
 - [TypeScript](https://www.typescriptlang.org/) – language
 - [Tailwind](https://tailwindcss.com/) – CSS
-- [Vercel](https://vercel.com/) – deployments
+- [Cloudflare](https://developers.cloudflare.com/pages/) – deployments
 - [TMDb](https://www.themoviedb.org/) - movie database
 - [Vidsrc.to](https://vidsrc.to/) - streaming links
 

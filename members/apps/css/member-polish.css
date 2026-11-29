@@ -138,3 +138,7 @@ body.member-app-page[data-member-app="tool"] :is(.ps-card,.settings-panel,.game-
 .member-command-arrow{color:#95a6ff;font-size:16px}.member-command-empty{padding:25px;text-align:center;color:#9ba8d3;font-size:12px}
 .member-command-panel footer{display:flex;gap:18px;padding:11px 18px;border-top:1px solid rgba(146,163,255,.15);color:#8795c1;font:10px var(--member-mono)}
 @media(max-width:600px){.member-command-overlay{padding:8vh 10px 16px}.member-command-panel{border-radius:16px}.member-command-search{padding:13px}.member-command-panel footer{justify-content:space-between;gap:8px}}
+
+body.member-app-page[data-member-app="chat"] .chat-copy-code{border:1px solid rgba(132,151,255,.28);border-radius:9px;background:linear-gradient(120deg,rgba(52,76,165,.35),rgba(106,61,163,.3));color:#dbe2ff;padding:8px 11px;font:600 10px var(--member-font);cursor:pointer}
+body.member-app-page[data-member-app="chat"] .chat-copy-code:hover{border-color:rgba(174,187,255,.65);background:linear-gradient(120deg,rgba(67,95,203,.55),rgba(133,75,194,.48));color:white}
+body.member-app-page[data-member-app="chat"] .chat-copy-code[hidden]{display:none}

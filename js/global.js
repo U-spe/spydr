@@ -92,6 +92,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             settings?.init?.();
             theme?.applyAccent(settings?.get?.('accent') || 'purple');
             theme?.applyTheme(settings?.get?.('theme') || 'spydr').catch(error => console.warn('spydr // shared settings update failed:', error));
+            theme?.applyVideoBackground(settings?.get?.('videoBackground') || 'none');
         });
         window.dispatchEvent(new CustomEvent('spydr:kernel-ready'));
         warning?.remove();

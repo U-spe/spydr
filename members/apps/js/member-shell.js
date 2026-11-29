@@ -11,6 +11,13 @@
     link.dataset.memberPolish="true";
     document.head.append(link);
   }
+  if(!document.querySelector('link[data-member-icons]')){
+    const icons=document.createElement("link");
+    icons.rel="stylesheet";
+    icons.href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css";
+    icons.dataset.memberIcons="true";
+    document.head.append(icons);
+  }
   if(!document.querySelector('link[data-member-fonts]')){
     const fonts=document.createElement("link");
     fonts.rel="stylesheet";

@@ -113,7 +113,6 @@ OR:
 - JavaScript Object Notation (JSON)
 - Service Workers
 - WebAssembly (WASM)
-- Vercel (Deployment)
 
 and yes, i spellt out everything bc I was bored
 

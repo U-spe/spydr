@@ -71,7 +71,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             theme?.applyTheme(settings?.get('theme') || 'spydr').catch(error => console.warn('spydr // account theme update failed:', error));
             theme?.applyVideoBackground(settings?.get('videoBackground') || 'none');
         };
-        const memberAppRoute = document.body?.dataset?.memberApp;
+        // Only the separate Members app copies require a signed-in member session.
+        // Regular Spydr apps stay public even if a page accidentally carries this data attribute.
+        const memberAppRoute = Boolean(document.body?.dataset?.memberApp) && window.location.pathname.startsWith('/members/apps/');
         supabase.auth.getSession().then(({data,error}) => {
             if (error) throw error;
             if (memberAppRoute && !data.session?.user) {

@@ -3,10 +3,10 @@
 /research /search.html 200
 /study /study.html 200
 /review /review.html 200
-/console /members/apps/tools/crosh.html 200
-/math /members/apps/tools/calc.html 200
-/notebook /members/apps/tools/notes.html 200
-/workspace /members/apps/tools/edit.html 200
-/library /members/apps/tools/movie.html 200
-/watch /members/apps/tools/yt-player.html 200
-/simulation /members/apps/tools/play-ps5.emu.html 200
+/console /apps/crosh.html 200
+/math /apps/calc.html 200
+/notebook /apps/notes.html 200
+/workspace /apps/edit.html 200
+/library /apps/movie.html 200
+/watch /apps/yt-player.html 200
+/simulation /apps/play-ps5.emu.html 200

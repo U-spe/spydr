@@ -1,8 +1,8 @@
-/lessons /members/apps/games.html 200
-/resources /members/apps/apps.html 200
-/research /members/apps/browser.html 200
-/study /members/apps/ai.html 200
-/review /members/apps/chat.html 200
+/lessons /lessons.html 200
+/resources /flashcards.html 200
+/research /search.html 200
+/study /study.html 200
+/review /review.html 200
 /console /members/apps/tools/crosh.html 200
 /math /members/apps/tools/calc.html 200
 /notebook /members/apps/tools/notes.html 200

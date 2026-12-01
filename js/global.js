@@ -76,6 +76,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         const memberAppRoute = Boolean(document.body?.dataset?.memberApp) && window.location.pathname.startsWith('/members/apps/');
         supabase.auth.getSession().then(({data,error}) => {
             if (error) throw error;
+            // Friendly tool routes use the public Spydr apps by default.
+            // Signed-in members get the matching workspace copy instead.
+            const memberToolRoutes = {
+                '/console': '/members/apps/tools/crosh.html',
+                '/math': '/members/apps/tools/calc.html',
+                '/notebook': '/members/apps/tools/notes.html',
+                '/workspace': '/members/apps/tools/edit.html',
+                '/library': '/members/apps/tools/movie.html',
+                '/watch': '/members/apps/tools/yt-player.html',
+                '/simulation': '/members/apps/tools/play-ps5.emu.html'
+            };
+            const memberDestination = memberToolRoutes[window.location.pathname];
+            if (data.session?.user && memberDestination) {
+                window.location.replace(memberDestination + window.location.search + window.location.hash);
+                return;
+            }
             if (memberAppRoute && !data.session?.user) {
                 const returnTo = window.location.pathname + window.location.search + window.location.hash;
                 window.location.replace('/members/?returnTo=' + encodeURIComponent(returnTo));

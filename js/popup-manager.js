@@ -1,6 +1,6 @@
 /* =========================
    SPYDR WEEKLY POPUP MANAGER
-   Three popup views per user, per local calendar week.
+   Four popup views per user, per local calendar week.
 ========================= */
 
 (() => {
@@ -9,7 +9,8 @@
     const POPUPS = [
         "/assets/static/popup.html",
         "/assets/static/popup2.html",
-        "/assets/static/popup3.html"
+        "/assets/static/popup3.html",
+        "/assets/static/popup5.html"
     ];
 
     const SUPABASE_STORAGE_KEY = "sb-bxsiniqhswmiokqshcgi-auth-token";
@@ -71,7 +72,7 @@
             const saved = JSON.parse(localStorage.getItem(key) || "null");
 
             if (saved && saved.week === week && Number.isInteger(saved.count)) {
-                return { key, week, count: Math.max(0, Math.min(3, saved.count)) };
+                return { key, week, count: Math.max(0, Math.min(4, saved.count)) };
             }
         } catch (error) {
             console.warn("Spydr: Resetting invalid popup history.", error);
@@ -97,7 +98,7 @@
             const userId = getUserId();
             const state = getWeeklyState(userId);
 
-            // The user has already seen all three popups this week.
+            // The user has already seen all four popups this week.
             if (state.count >= POPUPS.length) return false;
 
             const popupPath = POPUPS[state.count];

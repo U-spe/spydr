@@ -15,7 +15,7 @@
 
     const SUPABASE_STORAGE_KEY = "sb-bxsiniqhswmiokqshcgi-auth-token";
     const GUEST_ID_KEY = "spydr-popup-guest-id";
-    const STORAGE_PREFIX = "spydr-popup-weekly:";
+    const STORAGE_PREFIX = "spydr-popup-weekly-january-2027:";
 
     function getWeekKey() {
         const now = new Date();

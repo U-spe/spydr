@@ -11,6 +11,7 @@
       { icon: "ri-global-line", title: "Browser", page: "/search.html" },
       { icon: "ri-sparkling-2-line", title: "AI", page: "/study.html" },
       { icon: "ri-message-3-line", title: "Chat", page: "/review.html" },
+      { icon: "ri-history-line", title: "Updates", page: "/bedrock-updates.html" },
       { icon: "ri-settings-3-line", title: "Settings", page: "/settings.html" }
     ];
     const shell = document.createElement("div");
@@ -59,7 +60,7 @@
     };
     toggle.addEventListener("click", () => setCollapsed(!document.body.classList.contains("global-menu-collapsed")));
     try { setCollapsed(localStorage.getItem(storageKey) === "1"); } catch { setCollapsed(false); }
-    const keys = {"1":"/","2":"/lessons.html","3":"/flashcards.html","4":"/search.html","5":"/study.html","6":"/review.html","7":"/settings.html"};
+    const keys = {"1":"/","2":"/lessons.html","3":"/flashcards.html","4":"/search.html","5":"/study.html","6":"/review.html","7":"/bedrock-updates.html","8":"/settings.html"};
     document.addEventListener("keydown", event => {
       if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (event.target && /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;

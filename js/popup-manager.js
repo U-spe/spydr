@@ -8,7 +8,6 @@
 
     const POPUPS = [
         "/assets/static/popup6.html",
-        "/assets/static/popup.html",
         "/assets/static/popup2.html",
         "/assets/static/popup3.html",
         "/assets/static/popup5.html"

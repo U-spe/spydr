@@ -1,10 +1,14 @@
 /* =========================
-   SPYDR WEEKLY POPUP MANAGER
-   Four popup views per user, per local calendar week.
+   SPYDR POPUP MANAGER
+   The continuation poll must be completed before regular popups.
 ========================= */
 
 (() => {
     "use strict";
+
+    const POLL_POPUP = "/assets/static/popup-poll.html";
+    const POLL_SCRIPT = "/js/poll-popup.js";
+    const POLL_COMPLETED_KEY = "spydr-continuation-poll-completed-v1";
 
     const POPUPS = [
         "/assets/static/popup6.html",
@@ -15,7 +19,6 @@
 
     const SUPABASE_STORAGE_KEY = "sb-bxsiniqhswmiokqshcgi-auth-token";
     const GUEST_ID_KEY = "spydr-popup-guest-id";
-    // New campaign key ensures the Bedrock milestone announcement appears for everyone.
     const STORAGE_PREFIX = "spydr-popup-weekly-bedrock-catalog-20261208:";
 
     function getWeekKey() {
@@ -23,10 +26,7 @@
         const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         const day = monday.getDay();
         monday.setDate(monday.getDate() - ((day + 6) % 7));
-        const year = monday.getFullYear();
-        const month = String(monday.getMonth() + 1).padStart(2, "0");
-        const date = String(monday.getDate()).padStart(2, "0");
-        return `${year}-${month}-${date}`;
+        return `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, "0")}-${String(monday.getDate()).padStart(2, "0")}`;
     }
 
     function getUserId() {
@@ -65,10 +65,10 @@
         return { key, week, count: 0 };
     }
 
-    function loadScript(src) {
-        if (window.SpydrPopup) return Promise.resolve();
+    function loadScript(src, module = false) {
         return new Promise((resolve, reject) => {
             const script = document.createElement("script");
+            if (module) script.type = "module";
             script.src = src;
             script.onload = resolve;
             script.onerror = () => reject(new Error(`Failed to load ${src}`));
@@ -76,8 +76,30 @@
         });
     }
 
+    async function loadPoll() {
+        const response = await fetch(POLL_POPUP, { cache: "no-cache" });
+        if (!response.ok) throw new Error(`Poll popup request failed: ${response.status}`);
+
+        const container = document.createElement("div");
+        container.id = "spydr-poll-popup-container";
+        container.innerHTML = await response.text();
+        document.body.appendChild(container);
+
+        await loadScript(POLL_SCRIPT, true);
+        if (!window.SpydrPollPopup) {
+            throw new Error("Poll controller did not initialize.");
+        }
+
+        window.SpydrPollPopup.init();
+        return true;
+    }
+
     async function launch() {
         try {
+            if (localStorage.getItem(POLL_COMPLETED_KEY) !== "true") {
+                return await loadPoll();
+            }
+
             const userId = getUserId();
             const state = getWeeklyState(userId);
             if (state.count >= POPUPS.length) return false;
@@ -86,13 +108,12 @@
             const response = await fetch(popupPath, { cache: "no-cache" });
             if (!response.ok) throw new Error(`Popup request failed: ${response.status}`);
 
-            const html = await response.text();
             const container = document.createElement("div");
             container.id = "spydr-popup-container";
-            container.innerHTML = html;
+            container.innerHTML = await response.text();
             document.body.appendChild(container);
 
-            await loadScript("/js/disc.js");
+            if (!window.SpydrPopup) await loadScript("/js/disc.js");
             if (!window.SpydrPopup) throw new Error("Popup dismissal controller did not initialize.");
 
             localStorage.setItem(state.key, JSON.stringify({
@@ -104,7 +125,7 @@
             window.SpydrPopup.show();
             return true;
         } catch (error) {
-            console.error("Spydr: Could not launch weekly popup.", error);
+            console.error("Spydr: Could not launch popup.", error);
             return false;
         }
     }

@@ -71,10 +71,11 @@ const getEl = (id) =>
 ========================= */
 
 function resolveR2Path(path) {
-  if (!path) return path;
-const base = String(window.SPYDR_R2_BASE || '').replace(/\/$/, '');
-   if (!base || !(String(path).startsWith('/html/') || String(path).startsWith('/covers/'))) return path;
-  return base + path;
+  if (!window.SpydrGamePaths) {
+    console.error("[spydr games] game-paths.js did not execute.");
+    return path;
+  }
+  return window.SpydrGamePaths.resolveAssetPath(path);
 }
 
 async function getGameURL(game) {
@@ -1150,11 +1151,12 @@ async function loadGames() {
          BUILD JSON URL
       ========================== */
 
-      const fileURL =
-        new URL(
-          source.File,
-          window.location.href
-        );
+      const fileURL = new URL(
+        window.SpydrGamePaths
+          ? window.SpydrGamePaths.resolveSourcePath(source.File)
+          : source.File,
+        window.location.href
+      );
 
 
       fileURL.searchParams.set(

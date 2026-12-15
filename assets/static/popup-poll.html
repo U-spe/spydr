@@ -1,0 +1,62 @@
+<div id="spydr-poll-overlay" class="spydr-poll-overlay" role="presentation">
+  <section class="spydr-poll-card" role="dialog" aria-modal="true" aria-labelledby="spydr-poll-title" aria-describedby="spydr-poll-description">
+    <div class="spydr-poll-accent"></div>
+    <div class="spydr-poll-content">
+      <span class="spydr-poll-eyebrow">SPYDR COMMUNITY POLL</span>
+      <h2 id="spydr-poll-title">should we continue to work on spydr or do the new site?</h2>
+      <p id="spydr-poll-description">your vote helps decide what we focus on next.</p>
+      <div class="spydr-poll-options" id="spydr-poll-options">
+        <button class="spydr-poll-choice" type="button" data-vote="yes">
+          <span class="spydr-poll-choice-title">yes</span>
+          <span class="spydr-poll-choice-description">continue working on spydr</span>
+        </button>
+        <button class="spydr-poll-choice" type="button" data-vote="no">
+          <span class="spydr-poll-choice-title">no</span>
+          <span class="spydr-poll-choice-description">work on the new site</span>
+        </button>
+      </div>
+      <p class="spydr-poll-status" id="spydr-poll-status" role="status" aria-live="polite">select yes or no to cast your vote.</p>
+      <div class="spydr-poll-results" id="spydr-poll-results" hidden aria-live="polite">
+        <h3>live community results</h3>
+        <div class="spydr-poll-result">
+          <div class="spydr-poll-result-heading"><span>yes · continue spydr</span><strong id="spydr-poll-yes-count">0</strong></div>
+          <div class="spydr-poll-track"><span id="spydr-poll-yes-bar"></span></div>
+        </div>
+        <div class="spydr-poll-result">
+          <div class="spydr-poll-result-heading"><span>no · new site</span><strong id="spydr-poll-no-count">0</strong></div>
+          <div class="spydr-poll-track"><span id="spydr-poll-no-bar"></span></div>
+        </div>
+        <p class="spydr-poll-total" id="spydr-poll-total">0 votes</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+.spydr-poll-overlay{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:22px;background:rgba(0,0,0,.78);backdrop-filter:blur(11px);-webkit-backdrop-filter:blur(11px);font-family:inherit}
+.spydr-poll-card{width:min(100%,460px);max-height:min(88vh,760px);overflow:auto;color:#ededed;background:#0b0b0c;border:1px solid #303033;border-radius:18px;box-shadow:0 28px 100px #000a;animation:spydr-poll-in .24s cubic-bezier(.16,1,.3,1) both}
+.spydr-poll-accent{height:3px;background:linear-gradient(90deg,#3f5efb,#8b5cf6)}
+.spydr-poll-content{padding:30px}
+.spydr-poll-eyebrow{color:#a5a5ad;font-size:10px;font-weight:800;letter-spacing:2.4px}
+.spydr-poll-content h2{margin:15px 0 9px;font-size:clamp(23px,5vw,29px);line-height:1.2;letter-spacing:-.8px}
+.spydr-poll-content>p{color:#a5a5ad;font-size:13px;line-height:1.65}
+.spydr-poll-options{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:24px 0 14px}
+.spydr-poll-choice{display:flex;flex-direction:column;gap:6px;min-height:94px;padding:17px;text-align:left;color:#f4f4f5;background:#151518;border:1px solid #34343a;border-radius:12px;cursor:pointer;transition:border-color .16s,background .16s,transform .16s}
+.spydr-poll-choice:hover{background:#1c1c22;border-color:#7777ff;transform:translateY(-2px)}
+.spydr-poll-choice:focus-visible{outline:2px solid #8b8bff;outline-offset:3px}
+.spydr-poll-choice:disabled{opacity:.6;cursor:wait;transform:none}
+.spydr-poll-choice-title{font-size:22px;font-weight:800}
+.spydr-poll-choice-description{color:#aaaab3;font-size:11px;line-height:1.4}
+.spydr-poll-status{min-height:22px;margin:10px 0 0!important;color:#aaaab3!important;font-size:12px!important}
+.spydr-poll-results{margin-top:22px;padding-top:19px;border-top:1px solid #303033}
+.spydr-poll-results h3{margin:0 0 18px;font-size:13px;letter-spacing:.3px}
+.spydr-poll-result{margin:0 0 15px}
+.spydr-poll-result-heading{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;color:#c8c8ce;font-size:12px}
+.spydr-poll-result-heading strong{color:#fff;font-variant-numeric:tabular-nums}
+.spydr-poll-track{height:8px;overflow:hidden;background:#29292f;border-radius:20px}
+.spydr-poll-track span{display:block;width:0;height:100%;background:linear-gradient(90deg,#3f5efb,#8b5cf6);border-radius:20px;transition:width .35s ease}
+.spydr-poll-total{margin:15px 0 0!important;text-align:right;font-size:11px!important}
+@keyframes spydr-poll-in{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:420px){.spydr-poll-content{padding:23px}.spydr-poll-options{grid-template-columns:1fr}.spydr-poll-choice{min-height:76px}}
+@media(prefers-reduced-motion:reduce){.spydr-poll-card,.spydr-poll-choice,.spydr-poll-track span{animation:none;transition:none}}
+</style>

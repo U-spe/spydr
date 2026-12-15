@@ -1,3 +1,8 @@
+window.go = function (page) {
+  document.body.style.opacity = "0";
+  window.setTimeout(() => { window.location.href = page; }, 300);
+};
+
 window.SPYDR_R2_BASE = window.SPYDR_R2_BASE || "https://cy.1.mjevents.org";
 
 let gameLists = [];

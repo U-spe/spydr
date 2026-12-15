@@ -206,9 +206,9 @@
   ========================== -->
 
   <script src="/assets/gameassets/lumin.min.js"></script>
-  <script src="/js/game-paths.js?v=20261215-1"></script>
-  <script src="/js/lessons.js?v=20261215-1"></script>
+  <script src="/js/lessons.js?v=20261123-1"></script>
   <script src="/js/globalmenu.js"></script>
+
 
   <script
     type="module"
@@ -220,6 +220,21 @@
        PAGE NAVIGATION
   ========================== -->
 
+  <script>
+
+    function go(page) {
+
+      document.body.style.opacity = "0";
+
+      setTimeout(() => {
+
+        location.href = page;
+
+      }, 300);
+
+    }
+
+  </script>
 
 </body>
 </html>

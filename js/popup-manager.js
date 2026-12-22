@@ -1,11 +1,12 @@
 /* =========================
    SPYDR POPUP MANAGER
-   The continuation poll must be completed before regular popups.
+   The Bedrock introduction appears before the continuation poll.
 ========================= */
 
 (() => {
     "use strict";
 
+    const REDIRECT_SCRIPT = "/js/bedrock-redirect.js";
     const POLL_POPUP = "/assets/static/popup-poll.html";
     const POLL_SCRIPT = "/js/poll-popup.js";
     const POLL_COMPLETED_KEY = "spydr-continuation-poll-completed-v1";
@@ -76,6 +77,14 @@
         });
     }
 
+    async function loadBedrockIntro() {
+        await loadScript(REDIRECT_SCRIPT);
+        if (!window.SpydrBedrockRedirect) {
+            throw new Error("Bedrock redirect controller did not initialize.");
+        }
+        return await window.SpydrBedrockRedirect.init();
+    }
+
     async function loadPoll() {
         const response = await fetch(POLL_POPUP, { cache: "no-cache" });
         if (!response.ok) throw new Error(`Poll popup request failed: ${response.status}`);
@@ -96,6 +105,11 @@
 
     async function launch() {
         try {
+            const redirectChoice = await loadBedrockIntro();
+            if (redirectChoice === "already-seen") {
+                // Continue to the existing poll and weekly announcements.
+            }
+
             if (localStorage.getItem(POLL_COMPLETED_KEY) !== "true") {
                 return await loadPoll();
             }

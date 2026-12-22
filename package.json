@@ -9,7 +9,6 @@
   "packageManager": "pnpm@12.17.0",
   "scripts": {
     "cv": "node --no-warnings=ExperimentalWarning packages/cv/main.ts",
-    "preinstall": "npx only-allow pnpm",
     "start": "node server.js",
     "deploy": "wrangler pages deploy . --project-name spydr",
     "preview": "wrangler pages dev .",

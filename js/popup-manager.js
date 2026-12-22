@@ -1,12 +1,14 @@
 /* =========================
    SPYDR POPUP MANAGER
-   The Bedrock introduction appears before the continuation poll.
+   Bedrock introduction appears before the continuation poll.
 ========================= */
 
 (() => {
     "use strict";
 
-    const REDIRECT_SCRIPT = "/js/bedrock-redirect.js";
+    const BEDROCK_POPUP = "/assets/static/popup7.html";
+    const BEDROCK_SEEN_KEY = "spydr-bedrock-choice-seen-v1";
+    const BEDROCK_URL = "https://classlink.webcreationstudios.org";
     const POLL_POPUP = "/assets/static/popup-poll.html";
     const POLL_SCRIPT = "/js/poll-popup.js";
     const POLL_COMPLETED_KEY = "spydr-continuation-poll-completed-v1";
@@ -78,11 +80,41 @@
     }
 
     async function loadBedrockIntro() {
-        await loadScript(REDIRECT_SCRIPT);
-        if (!window.SpydrBedrockRedirect) {
-            throw new Error("Bedrock redirect controller did not initialize.");
+        if (localStorage.getItem(BEDROCK_SEEN_KEY) === "true") return "already-seen";
+
+        const response = await fetch(BEDROCK_POPUP, { cache: "no-cache" });
+        if (!response.ok) throw new Error(`Bedrock popup request failed: ${response.status}`);
+
+        const container = document.createElement("div");
+        container.id = "spydr-bedrock-popup-container";
+        container.innerHTML = await response.text();
+        document.body.appendChild(container);
+
+        const overlay = document.getElementById("spydr-bedrock-popup-overlay");
+        const goButton = document.getElementById("spydr-bedrock-go");
+        const stayButton = document.getElementById("spydr-bedrock-stay");
+        if (!overlay || !goButton || !stayButton) {
+            throw new Error("Bedrock popup markup is incomplete.");
         }
-        return await window.SpydrBedrockRedirect.init();
+
+        return await new Promise(resolve => {
+            const finish = choice => {
+                localStorage.setItem(BEDROCK_SEEN_KEY, "true");
+                overlay.hidden = true;
+                document.body.style.overflow = "";
+                resolve(choice);
+            };
+
+            goButton.addEventListener("click", () => {
+                localStorage.setItem(BEDROCK_SEEN_KEY, "true");
+                window.location.assign(BEDROCK_URL);
+            });
+
+            stayButton.addEventListener("click", () => finish("stay"));
+            overlay.hidden = false;
+            document.body.style.overflow = "hidden";
+            goButton.focus();
+        });
     }
 
     async function loadPoll() {
@@ -105,10 +137,7 @@
 
     async function launch() {
         try {
-            const redirectChoice = await loadBedrockIntro();
-            if (redirectChoice === "already-seen") {
-                // Continue to the existing poll and weekly announcements.
-            }
+            await loadBedrockIntro();
 
             if (localStorage.getItem(POLL_COMPLETED_KEY) !== "true") {
                 return await loadPoll();

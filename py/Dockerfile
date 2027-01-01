@@ -22,4 +22,4 @@ EXPOSE 8080
 
 USER 1000:1000
 
-CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-8080} server:app"]
+CMD ["sh", "-c", "gunicorn --timeout 600 --threads 8 --bind 0.0.0.0:${PORT:-8080} server:app"]

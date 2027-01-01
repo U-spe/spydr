@@ -1,14 +1,13 @@
-
 import json
 import os
 import re
+import threading
 import time
 from pathlib import Path
-from urllib.request import Request, urlopen
 
 import yt_dlp
-print("SPYDR YT-DLP VERSION:", yt_dlp.version.__version__)
 
+print("SPYDR YT-DLP VERSION:", yt_dlp.version.__version__)
 
 BASE_DIR = Path(__file__).resolve().parent
 DIST_DIR = BASE_DIR / "dist"
@@ -19,20 +18,32 @@ LOG_DIR.mkdir(parents=True, exist_ok=True)
 
 VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 
-YT_JSON_URL = os.environ.get(
-    "YT_JSON_URL",
-    "https://raw.githubusercontent.com/U-spe/spydr/main/assets/json/yt.json",
-).strip()
+MAX_SECONDS = int(os.environ.get("MAX_MINUTES", "30")) * 60
+MAX_CACHE = float(os.environ.get("MAX_CACHE_GB", "5")) * 1e9
 
-CACHE_SECONDS = max(
-    0,
-    int(os.environ.get("YT_JSON_CACHE_SECONDS", "60")),
-)
+_locks = {}
 
-_allowlist_cache = {
-    "expires_at": 0.0,
-    "ids": set(),
-}
+
+def too_long(info, *, incomplete):
+    if info.get("is_live"):
+        return "Live streams are not supported."
+
+    if (info.get("duration") or 0) > MAX_SECONDS:
+        return "Video is too long."
+
+
+def prune(keep):
+    files = sorted(
+        DIST_DIR.glob("*.mp4"),
+        key=lambda p: p.stat().st_mtime
+    )
+
+    total = sum(p.stat().st_size for p in files)
+
+    for path in files:
+        if total > MAX_CACHE and path != keep:
+            total -= path.stat().st_size
+            path.unlink(missing_ok=True)
 
 
 def get_server_url():
@@ -42,88 +53,8 @@ def get_server_url():
     ).rstrip("/")
 
 
-def parse_video_ids(data):
-    if isinstance(data, dict):
-        for key in ("videos", "items", "data"):
-            if isinstance(data.get(key), list):
-                data = data[key]
-                break
-
-    if not isinstance(data, list):
-        raise ValueError("yt.json must contain a list.")
-
-    ids = set()
-
-    for item in data:
-        if isinstance(item, str):
-            video_id = item.strip()
-        elif isinstance(item, dict):
-            video_id = str(item.get("id") or "").strip()
-        else:
-            continue
-
-        if VIDEO_ID_RE.fullmatch(video_id):
-            ids.add(video_id)
-
-    if not ids:
-        raise ValueError("yt.json contains no valid video IDs.")
-
-    return ids
-
-
-def fetch_video_ids():
-    request = Request(
-        YT_JSON_URL,
-        headers={"User-Agent": "Spydr-Media-Server/1.0"},
-    )
-
-    with urlopen(request, timeout=15) as response:
-        data = json.loads(response.read().decode("utf-8"))
-
-    return parse_video_ids(data)
-
-
-def get_allowed_ids():
-    now = time.monotonic()
-
-    if now < _allowlist_cache["expires_at"]:
-        return set(_allowlist_cache["ids"])
-
-    try:
-        ids = fetch_video_ids()
-
-    except Exception as error:
-        print("yt.json fetch failed:", error)
-
-        # Use a previously loaded list if GitHub temporarily fails.
-        if _allowlist_cache["ids"]:
-            _allowlist_cache["expires_at"] = (
-                now + CACHE_SECONDS
-            )
-            return set(_allowlist_cache["ids"])
-
-        raise RuntimeError(
-            "Cannot load authorized video IDs from yt.json."
-        ) from error
-
-    _allowlist_cache["ids"] = ids
-    _allowlist_cache["expires_at"] = now + CACHE_SECONDS
-
-    return set(ids)
-
-
 def valid_video_id(video_id):
-    return bool(
-        VIDEO_ID_RE.fullmatch(str(video_id or ""))
-    )
-
-
-def video_allowed(video_id):
-    try:
-        return video_id in get_allowed_ids()
-    except Exception as error:
-        print("Allowlist error:", error)
-        return False
+    return bool(VIDEO_ID_RE.fullmatch(str(video_id or "")))
 
 
 def get_video_path(video_id):
@@ -143,31 +74,19 @@ def log_event(data):
     path = LOG_DIR / "events.jsonl"
 
     with path.open("a", encoding="utf-8") as handle:
-        handle.write(
-            json.dumps(event, ensure_ascii=False) + "\n"
-        )
+        handle.write(json.dumps(event, ensure_ascii=False) + "\n")
 
 
 def download_video(video_id):
+    with _locks.setdefault(video_id, threading.Lock()):
+        return _download(video_id)
+
+
+def _download(video_id):
     if not valid_video_id(video_id):
         return {
             "status": False,
             "error": "Invalid video ID.",
-        }
-
-    if not video_allowed(video_id):
-        log_event({
-            "video_id": video_id,
-            "event": "blocked",
-            "reason": "not_in_yt_json_or_list_unavailable",
-        })
-
-        return {
-            "status": False,
-            "error": (
-                "Video is not listed in yt.json, "
-                "or the list could not be loaded."
-            ),
         }
 
     destination = get_video_path(video_id)
@@ -179,16 +98,14 @@ def download_video(video_id):
             "url": public_video_url(video_id),
         }
 
-    source_url = (
-        f"https://www.youtube.com/watch?v={video_id}"
-    )
+    source_url = f"https://www.youtube.com/watch?v={video_id}"
 
     options = {
-        "format": (
-            "bestvideo[ext=mp4]+bestaudio[ext=m4a]"
-            "/best[ext=mp4][vcodec!=none][acodec!=none]"
-        ),
-        "merge_output_format": "mp4",
+        # Select one complete MP4 file. No merging required.
+        "format": "best[ext=mp4][height<=720]/best[ext=mp4]",
+
+        "concurrent_fragment_downloads": 4,
+        "match_filter": too_long,
         "outtmpl": str(DIST_DIR / "%(id)s.%(ext)s"),
         "noplaylist": True,
         "quiet": True,
@@ -219,9 +136,10 @@ def download_video(video_id):
         if not destination.exists():
             return {
                 "status": False,
-                "error": "MP4 output was not created.",
+                "error": "No single-file MP4 was available for this video.",
             }
 
+        prune(destination)
         size = destination.stat().st_size
 
         result = {
@@ -259,3 +177,5 @@ def download_video(video_id):
             "status": False,
             "error": str(error),
         }
+
+

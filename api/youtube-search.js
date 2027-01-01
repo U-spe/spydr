@@ -45,8 +45,8 @@ export default async function handler(
 
 
   const API_KEY =
-    process.env
-      .YOUTUBE_API_KEY;
+    process.env.YT_ACCESS_KEY ||
+    process.env.YOUTUBE_API_KEY;
 
 
   if (!API_KEY) {
@@ -89,7 +89,7 @@ export default async function handler(
 
     url.searchParams.set(
       "maxResults",
-      "20"
+      "50"
     );
 
 
@@ -104,6 +104,10 @@ export default async function handler(
       query
     );
 
+
+    if (req.query.page) {
+      url.searchParams.set("pageToken", String(req.query.page));
+    }
 
     const response =
       await fetch(
@@ -193,7 +197,8 @@ export default async function handler(
       .status(200)
       .json({
         query,
-        results
+        results,
+        next: payload.nextPageToken || ""
       });
 
   } catch (error) {

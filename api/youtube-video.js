@@ -95,8 +95,8 @@ export default async function handler(
         converterURL,
         {
           headers: {
-            Accept:
-              "application/json"
+            Accept: "application/json",
+            "X-Spydr-Key": String(req.headers?.["x-spydr-key"] || "")
           }
         }
       );

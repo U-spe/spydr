@@ -157,6 +157,7 @@ async function searchYouTube() {
 
   resultsGrid.innerHTML =
     "";
+  showMore(query, "");
 
 
   resultsTitle.textContent =
@@ -208,6 +209,7 @@ async function searchYouTube() {
     renderResults(
       videos
     );
+    showMore(query, payload.next);
 
 
     resultsSubtitle.textContent =
@@ -250,14 +252,16 @@ async function searchYouTube() {
 ========================================== */
 
 function renderResults(
-  videos
+  videos,
+  append = false
 ) {
 
-  resultsGrid.innerHTML =
-    "";
+  if (!append) {
+    resultsGrid.innerHTML = "";
+  }
 
 
-  if (!videos.length) {
+  if (!videos.length && !append) {
 
     resultsGrid.innerHTML = `
       <div class="error-state">
@@ -493,6 +497,9 @@ async function prepareCurrentVideo() {
   conversionController =
     new AbortController();
 
+  const controller = conversionController;
+  const video = currentVideo;
+
 
   playCurrentButton.disabled =
     true;
@@ -503,12 +510,22 @@ async function prepareCurrentVideo() {
 
 
   showConverterStatus(
-    "Preparing video",
-    "Talking to the Spydr media server..."
+    "Your video is downloading",
+    "Please wait..."
   );
 
 
   try {
+
+    const saved = await videoStore("readonly", store => store.get(video.id)).catch(() => null);
+    if (controller.signal.aborted) return;
+    if (saved) {
+      playMP4(URL.createObjectURL(saved.blob), saved.title, saved.channel);
+      playerStatus.textContent = "saved";
+      hideConverterStatus();
+      return;
+    }
+
 
     const response =
       await fetch(
@@ -520,12 +537,11 @@ async function prepareCurrentVideo() {
             "GET",
 
           headers: {
-            Accept:
-              "application/json"
+            Accept: "application/json",
+            "X-Spydr-Key": getPasscode()
           },
 
-          signal:
-            conversionController.signal
+          signal: controller.signal
         }
       );
 
@@ -534,6 +550,11 @@ async function prepareCurrentVideo() {
       await readJSON(
         response
       );
+
+    if (response.status === 401) {
+      localStorage.removeItem("spydrKey");
+    }
+
 
 
     if (
@@ -558,13 +579,20 @@ async function prepareCurrentVideo() {
     }
 
 
-    playMP4(
-      payload.url,
-      payload.title ||
-      currentVideo.title,
-      payload.uploader ||
-      currentVideo.channel
-    );
+    showConverterStatus("Your video is downloading", "Almost there, saving to your browser...");
+    const media = await fetch(payload.url, { signal: controller.signal });
+    if (!media.ok) throw new Error("Could not load the MP4.");
+    const record = {
+      id: video.id,
+      blob: await readWithProgress(media),
+      title: payload.title || video.title,
+      channel: payload.uploader || video.channel,
+      saved: Date.now()
+    };
+    if (controller.signal.aborted) return;
+    await saveVideo(record).catch(error => console.warn("Not saved:", error));
+    if (controller.signal.aborted) return;
+    playMP4(URL.createObjectURL(record.blob), record.title, record.channel);
 
 
     playerStatus.textContent =
@@ -590,25 +618,15 @@ async function prepareCurrentVideo() {
       error
     );
 
-
-    playerStatus.textContent =
-      "error";
-
-
-    showConverterStatus(
-      "Could not prepare video",
-      error.message ||
-      "The media server returned an error."
-    );
+    hideConverterStatus();
+    playEmbed(currentVideo);
 
   } finally {
 
-    playCurrentButton.disabled =
-      false;
-
-
-    conversionController =
-      null;
+    if (conversionController === controller) {
+      playCurrentButton.disabled = false;
+      conversionController = null;
+    }
 
   }
 
@@ -625,7 +643,7 @@ function playMP4(
   channel
 ) {
 
-  if (!isHTTPURL(src)) {
+  if (!src.startsWith("blob:") && !isHTTPURL(src)) {
 
     throw new Error(
       "Invalid media URL returned."
@@ -675,7 +693,122 @@ function playMP4(
 }
 
 
+// Videos are kept in IndexedDB: localStorage only holds a few MB of text.
+const MAX_SAVED = 10;
+
+function videoStore(mode, action) {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open("spydr-videos", 1);
+    open.onupgradeneeded = () => open.result.createObjectStore("videos", { keyPath: "id" });
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const transaction = db.transaction("videos", mode);
+      const request = action(transaction.objectStore("videos"));
+      transaction.oncomplete = () => { db.close(); resolve(request.result); };
+      transaction.onabort = () => { db.close(); reject(transaction.error); };
+    };
+  });
+}
+
+
+async function saveVideo(record) {
+  const all = await videoStore("readonly", store => store.getAll());
+  const old = all.sort((a, b) => b.saved - a.saved).slice(MAX_SAVED - 1);
+  for (const item of old) {
+    await videoStore("readwrite", store => store.delete(item.id));
+  }
+  await videoStore("readwrite", store => store.put(record));
+}
+
+
+async function readWithProgress(response) {
+  const total = Number(response.headers.get("Content-Length"));
+  const reader = response.body.getReader();
+  const chunks = [];
+  let received = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.length;
+    if (total) {
+      converterStatusText.textContent = `Please wait... ${Math.min(100, Math.round(received / total * 100))}% saved`;
+    }
+  }
+  return new Blob(chunks, { type: "video/mp4" });
+}
+
+
+function getPasscode() {
+  let key = localStorage.getItem("spydrKey");
+  if (!key) {
+    key = (prompt("Download passcode (cancel to use the YouTube player)") || "").trim();
+    if (key) localStorage.setItem("spydrKey", key);
+  }
+  return key;
+}
+
+
+function showMore(query, token) {
+  document.getElementById("moreResults")?.remove();
+  if (!token) return;
+  const button = document.createElement("button");
+  button.id = "moreResults";
+  button.type = "button";
+  button.textContent = "Load more";
+  button.style.cssText = "display:block;margin:20px auto;padding:10px 24px;cursor:pointer";
+  button.onclick = async () => {
+    button.disabled = true;
+    try {
+      const response = await fetch(`/api/youtube-search?q=${encodeURIComponent(query)}&page=${encodeURIComponent(token)}`);
+      const payload = await readJSON(response);
+      if (!response.ok) throw new Error(payload.error || "Search failed.");
+      if (!button.isConnected) return;
+      renderResults(payload.results, true);
+      showMore(query, payload.next);
+    } catch (error) {
+      showError(error.message);
+      button.disabled = false;
+    }
+  };
+  resultsGrid.after(button);
+}
+
+
+function playEmbed(video) {
+
+  if (!/^[\w-]{11}$/.test(video?.id || "")) return;
+
+  stopVideo();
+  emptyPlayer.classList.add("hidden");
+  selectedPlayer.classList.add("hidden");
+  mp4Player.classList.remove("hidden");
+  mp4Title.textContent = video.title || "Video";
+  mp4Channel.textContent = video.channel || "";
+  playerStatus.textContent = "youtube";
+
+  const frame = document.createElement("iframe");
+  frame.id = "ytEmbed";
+  frame.src = `https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&playsinline=1`;
+  frame.title = video.title || "YouTube video";
+  frame.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+  frame.referrerPolicy = "strict-origin-when-cross-origin";
+  frame.style.cssText = "width:100%;aspect-ratio:16/9;border:0";
+  videoElement.style.display = "none";
+  videoElement.after(frame);
+
+}
+
+
 function stopVideo() {
+
+  conversionController?.abort();
+  hideConverterStatus();
+  if (videoElement.src.startsWith("blob:")) URL.revokeObjectURL(videoElement.src);
+  document.getElementById("ytEmbed")?.remove();
+  videoElement.style.display = "";
+
 
   videoElement.pause();
 
@@ -1115,31 +1248,53 @@ document.addEventListener(
    STATUS
 ========================================== */
 
+let waitTimer = null;
+
 function showConverterStatus(
   title,
   text
 ) {
 
-  converterStatus.classList.remove(
-    "hidden"
+  converterStatus.classList.remove("hidden");
+  converterStatusTitle.textContent = title;
+  converterStatusText.textContent = text;
+
+  if (waitTimer) return;
+
+  const spinner = document.createElement("div");
+  spinner.id = "waitSpinner";
+  spinner.setAttribute("aria-hidden", "true");
+  spinner.style.cssText = "width:42px;height:42px;margin:12px auto;border-radius:50%;border:4px solid rgba(128,128,128,.3);border-top-color:currentColor";
+  spinner.animate(
+    [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
+    { duration: 900, iterations: Infinity }
   );
 
+  const clock = document.createElement("div");
+  clock.id = "waitClock";
+  clock.style.textAlign = "center";
 
-  converterStatusTitle.textContent =
-    title;
+  converterStatus.prepend(spinner);
+  converterStatus.append(clock);
 
-
-  converterStatusText.textContent =
-    text;
+  const start = Date.now();
+  const tick = () => {
+    const seconds = Math.floor((Date.now() - start) / 1000);
+    clock.textContent = `Time so far: ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  };
+  tick();
+  waitTimer = setInterval(tick, 1000);
 
 }
 
 
 function hideConverterStatus() {
 
-  converterStatus.classList.add(
-    "hidden"
-  );
+  converterStatus.classList.add("hidden");
+  clearInterval(waitTimer);
+  waitTimer = null;
+  document.getElementById("waitSpinner")?.remove();
+  document.getElementById("waitClock")?.remove();
 
 }
 

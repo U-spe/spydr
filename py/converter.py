@@ -1,13 +1,15 @@
+
 import json
 import os
 import re
+import shutil
 import threading
 import time
 from pathlib import Path
 
 import yt_dlp
-
 print("SPYDR YT-DLP VERSION:", yt_dlp.version.__version__)
+
 
 BASE_DIR = Path(__file__).resolve().parent
 DIST_DIR = BASE_DIR / "dist"
@@ -20,26 +22,19 @@ VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 
 MAX_SECONDS = int(os.environ.get("MAX_MINUTES", "30")) * 60
 MAX_CACHE = float(os.environ.get("MAX_CACHE_GB", "5")) * 1e9
-
 _locks = {}
 
 
 def too_long(info, *, incomplete):
     if info.get("is_live"):
         return "Live streams are not supported."
-
     if (info.get("duration") or 0) > MAX_SECONDS:
         return "Video is too long."
 
 
 def prune(keep):
-    files = sorted(
-        DIST_DIR.glob("*.mp4"),
-        key=lambda p: p.stat().st_mtime
-    )
-
+    files = sorted(DIST_DIR.glob("*.mp4"), key=lambda p: p.stat().st_mtime)
     total = sum(p.stat().st_size for p in files)
-
     for path in files:
         if total > MAX_CACHE and path != keep:
             total -= path.stat().st_size
@@ -54,7 +49,9 @@ def get_server_url():
 
 
 def valid_video_id(video_id):
-    return bool(VIDEO_ID_RE.fullmatch(str(video_id or "")))
+    return bool(
+        VIDEO_ID_RE.fullmatch(str(video_id or ""))
+    )
 
 
 def get_video_path(video_id):
@@ -74,7 +71,9 @@ def log_event(data):
     path = LOG_DIR / "events.jsonl"
 
     with path.open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps(event, ensure_ascii=False) + "\n")
+        handle.write(
+            json.dumps(event, ensure_ascii=False) + "\n"
+        )
 
 
 def download_video(video_id):
@@ -98,14 +97,19 @@ def _download(video_id):
             "url": public_video_url(video_id),
         }
 
-    source_url = f"https://www.youtube.com/watch?v={video_id}"
+    source_url = (
+        f"https://www.youtube.com/watch?v={video_id}"
+    )
 
     options = {
-        # Select one complete MP4 file. No merging required.
-        "format": "best[ext=mp4][height<=720]/best[ext=mp4]",
-
-        "concurrent_fragment_downloads": 4,
+        "format": (
+            "bv*[vcodec^=avc1][height<=720]+ba[acodec^=mp4a]"
+            "/b[ext=mp4][height<=720]"
+        ),
+        "concurrent_fragment_downloads": 8,
+        "postprocessor_args": {"merger": ["-movflags", "+faststart"]},
         "match_filter": too_long,
+        "merge_output_format": "mp4",
         "outtmpl": str(DIST_DIR / "%(id)s.%(ext)s"),
         "noplaylist": True,
         "quiet": True,
@@ -114,6 +118,12 @@ def _download(video_id):
     }
 
     try:
+        # Optional cookies for YouTube's bot check. Work on a copy: yt-dlp rewrites the file.
+        cookies = os.environ.get("YT_COOKIES_FILE", "")
+        if cookies and os.path.isfile(cookies):
+            shutil.copyfile(cookies, "/tmp/yt-cookies.txt")
+            options["cookiefile"] = "/tmp/yt-cookies.txt"
+
         with yt_dlp.YoutubeDL(options) as ydl:
             info = ydl.extract_info(
                 source_url,
@@ -136,7 +146,7 @@ def _download(video_id):
         if not destination.exists():
             return {
                 "status": False,
-                "error": "No single-file MP4 was available for this video.",
+                "error": "MP4 output was not created.",
             }
 
         prune(destination)
@@ -177,5 +187,3 @@ def _download(video_id):
             "status": False,
             "error": str(error),
         }
-
-

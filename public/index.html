@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jetway</title>
+<style>
+  :root { color-scheme: light dark; --bg:#eef2f6; --ink:#14233b; --bar:#fff; --accent:#1f5fd6; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#101a2b; --ink:#e6edf7; --bar:#1a2940; --accent:#7fb0ff; } }
+  * { box-sizing:border-box; }
+  body { margin:0; height:100dvh; display:flex; flex-direction:column; background:var(--bg); color:var(--ink); font:16px system-ui,sans-serif; }
+  form { display:flex; gap:8px; padding:8px; background:var(--bar); }
+  input { flex:1; min-width:0; padding:10px 14px; border:2px solid var(--accent); border-radius:8px; background:transparent; color:inherit; font:inherit; }
+  button { padding:0 14px; border:0; border-radius:8px; background:var(--accent); color:var(--bar); font:inherit; cursor:pointer; }
+  main { flex:1; display:grid; place-items:center; text-align:center; }
+  iframe { width:100%; height:100%; border:0; background:#fff; }
+</style>
+</head>
+<body>
+<form id="form">
+  <button type="button" id="back" aria-label="Back">←</button>
+  <button type="button" id="reload" aria-label="Reload">↻</button>
+  <input id="address" placeholder="Search or type a web address" autocomplete="off" required>
+  <button>Go</button>
+</form>
+<main id="view"><div><h1>Jetway</h1><p id="status">Type an address above to start.</p></div></main>
+<script src="/scram/scramjet.all.js"></script>
+<script src="/baremux/index.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

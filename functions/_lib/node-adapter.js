@@ -1,4 +1,4 @@
-export async function runNodeHandler(handler, request) {
+export async function runNodeHandler(handler, request, env = {}) {
   const url = new URL(request.url);
   let body;
   if (request.method !== "GET" && request.method !== "HEAD") {
@@ -30,7 +30,7 @@ export async function runNodeHandler(handler, request) {
     },
     end(value = "") { responseBody = value == null ? "" : String(value); return this; }
   };
-  await handler(req, res);
+  await handler(req, res, env);
   if (!headers.has("Content-Type")) headers.set("Content-Type", "application/json; charset=utf-8");
   headers.set("X-Content-Type-Options", "nosniff");
   return new Response(responseBody, { status: statusCode, headers });

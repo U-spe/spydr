@@ -25,5 +25,5 @@ export async function onRequest(context) {
   if (!handler) {
     return Response.json({ error: "API endpoint not found." }, { status: 404 });
   }
-  return runNodeHandler(handler, context.request);
+  return runNodeHandler(handler, context.request, context.env);
 }
